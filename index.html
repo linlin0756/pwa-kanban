@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>案场数据驾驶舱</title>
+  <meta name="description" content="面向手机竖屏的案场经营数据驾驶舱，支持离线查看。">
+  <meta name="theme-color" content="#06101d">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="案场驾驶舱">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2306101d'/%3E%3Crect x='84' y='84' width='344' height='344' rx='76' fill='%230d1a2c' stroke='%2322d3ee' stroke-width='14'/%3E%3Cpath d='M136 338v-72M216 338V204M296 338v-96M376 338V156' stroke='%2322d3ee' stroke-width='26' stroke-linecap='round'/%3E%3Cpath d='m126 218 82-64 67 42 101-93' fill='none' stroke='%23f5b942' stroke-width='22' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='376' cy='103' r='17' fill='%23f5b942'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #06101d;
+      --bg-deep: #030913;
+      --surface: rgba(13, 27, 46, .88);
+      --surface-solid: #0d1b2e;
+      --surface-2: #11243b;
+      --line: rgba(129, 177, 225, .14);
+      --line-strong: rgba(129, 177, 225, .25);
+      --text: #edf6ff;
+      --text-soft: #b7c9dc;
+      --muted: #7086a0;
+      --cyan: #22d3ee;
+      --blue: #5b9dff;
+      --gold: #f5b942;
+      --green: #35dc92;
+      --red: #ff6b78;
+      --radius: 20px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, .28);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100svh;
+      margin: 0;
+      color: var(--text);
+      overflow-x: hidden;
+      font-family: "DIN Alternate", "Bahnschrift", "HarmonyOS Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      background:
+        radial-gradient(circle at 8% -8%, rgba(34, 211, 238, .15), transparent 34rem),
+        radial-gradient(circle at 105% 18%, rgba(91, 157, 255, .13), transparent 30rem),
+        linear-gradient(180deg, #071321 0%, var(--bg) 44%, var(--bg-deep) 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .24;
+      background-image:
+        linear-gradient(rgba(97, 154, 207, .08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(97, 154, 207, .08) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(to bottom, #000 0, transparent 75%);
+    }
+
+    button {
+      color: inherit;
+      font: inherit;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 760px;
+      min-height: 100svh;
+      margin: 0 auto;
+      padding:
+        calc(12px + env(safe-area-inset-top))
+        16px
+        calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 4px 2px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      border: 1px solid rgba(34, 211, 238, .35);
+      border-radius: 14px;
+      background:
+        linear-gradient(145deg, rgba(34, 211, 238, .19), rgba(91, 157, 255, .04)),
+        #0c1b2c;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 30px rgba(34, 211, 238, .11);
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      border-radius: 2px;
+      background: var(--cyan);
+    }
+
+    .brand-mark::before {
+      left: 12px;
+      bottom: 12px;
+      width: 5px;
+      height: 10px;
+      box-shadow: 8px 0 0 rgba(34, 211, 238, .75), 16px 0 0 rgba(34, 211, 238, .45);
+    }
+
+    .brand-mark::after {
+      left: 12px;
+      top: 12px;
+      width: 19px;
+      height: 2px;
+      background: var(--gold);
+      transform: rotate(-26deg);
+      transform-origin: left;
+      box-shadow: 0 0 9px rgba(245, 185, 66, .55);
+    }
+
+    .brand-copy {
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      overflow: hidden;
+      color: #f5faff;
+      font-size: clamp(20px, 5.6vw, 27px);
+      font-weight: 800;
+      letter-spacing: .02em;
+      line-height: 1.18;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .brand-subline {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    .brand-subline::before {
+      content: "";
+      width: 18px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--cyan), transparent);
+    }
+
+    .live-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+      padding: 7px 9px;
+      color: #9fb6ca;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(12, 27, 44, .66);
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .live-state.is-offline .live-dot {
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+
+    .install-tip {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr) 30px;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 10px 11px 12px;
+      margin: 0 0 18px;
+      border: 1px solid rgba(34, 211, 238, .22);
+      border-radius: 15px;
+      background:
+        linear-gradient(100deg, rgba(34, 211, 238, .11), rgba(91, 157, 255, .04) 62%, transparent),
+        rgba(11, 25, 42, .78);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+      animation: tip-in .55s cubic-bezier(.2, .7, .2, 1) both;
+    }
+
+    .install-icon {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      color: var(--cyan);
+      font-size: 15px;
+      border: 1px solid rgba(34, 211, 238, .28);
+      border-radius: 10px;
+      background: rgba(34, 211, 238, .08);
+    }
+
+    .install-copy strong {
+      display: block;
+      color: #dff9ff;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .install-copy span {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 10.5px;
+      line-height: 1.45;
+    }
+
+    .tip-close {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      place-items: center;
+      color: var(--muted);
+      font-size: 18px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .tip-close:active {
+      background: rgba(255, 255, 255, .06);
+    }
+
+    .section {
+      margin-top: 24px;
+    }
+
+    .section:first-of-type {
+      margin-top: 0;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 2px 11px;
+    }
+
+    .section-kicker {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--cyan);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+
+    .section-note {
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.4;
+      text-align: right;
+    }
+
+    .kpi-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .kpi {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      min-height: 126px;
+      padding: 16px 17px 15px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background:
+        linear-gradient(145deg, rgba(20, 42, 67, .92), rgba(9, 22, 38, .94)),
+        var(--surface);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .055), 0 14px 32px rgba(0, 0, 0, .17);
+      animation: card-in .55s cubic-bezier(.2, .7, .2, 1) both;
+    }
+
+    .kpi:nth-child(2) { animation-delay: .04s; }
+    .kpi:nth-child(3) { animation-delay: .08s; }
+    .kpi:nth-child(4) { animation-delay: .12s; }
+    .kpi:nth-child(5) { animation-delay: .16s; }
+
+    .kpi::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 17px;
+      width: 68px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent, var(--cyan)), transparent);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--accent, var(--cyan)) 55%, transparent);
+    }
+
+    .kpi::after {
+      content: "";
+      position: absolute;
+      right: -27px;
+      bottom: -34px;
+      width: 128px;
+      height: 128px;
+      border: 1px solid color-mix(in srgb, var(--accent, var(--cyan)) 20%, transparent);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 15px color-mix(in srgb, var(--accent, var(--cyan)) 3%, transparent),
+        0 0 0 34px color-mix(in srgb, var(--accent, var(--cyan)) 2%, transparent);
+      pointer-events: none;
+    }
+
+    .kpi--blue { --accent: var(--blue); }
+    .kpi--gold { --accent: var(--gold); }
+    .kpi--green { --accent: var(--green); }
+    .kpi--red { --accent: #a88cff; }
+
+    .kpi-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kpi-label {
+      color: var(--text-soft);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .025em;
+    }
+
+    .kpi-source {
+      flex: 0 0 auto;
+      padding: 3px 7px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, .025);
+    }
+
+    .kpi-value {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      margin-top: 9px;
+      white-space: nowrap;
+    }
+
+    .kpi-number {
+      color: #f8fcff;
+      font-size: clamp(34px, 10vw, 45px);
+      font-weight: 800;
+      letter-spacing: -.035em;
+      line-height: 1;
+      text-shadow: 0 0 28px rgba(238, 249, 255, .08);
+    }
+
+    .kpi-unit {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .kpi-foot {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 11px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .delta {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 6px;
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 800;
+      border-radius: 5px;
+      background: rgba(53, 220, 146, .09);
+    }
+
+    .delta.is-warn {
+      color: var(--gold);
+      background: rgba(245, 185, 66, .09);
+    }
+
+    .delta.is-bad {
+      color: var(--red);
+      background: rgba(255, 107, 120, .09);
+    }
+
+    .panel {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(160deg, rgba(17, 36, 59, .9), rgba(8, 20, 35, .95));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045), var(--shadow);
+    }
+
+    .panel-head {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 16px 0;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .panel-title::before {
+      content: "";
+      width: 3px;
+      height: 16px;
+      flex: 0 0 3px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, var(--cyan), var(--blue));
+      box-shadow: 0 0 11px rgba(34, 211, 238, .4);
+    }
+
+    .panel-head h3 {
+      margin: 0;
+      overflow: hidden;
+      color: #e9f4ff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .015em;
+      line-height: 1.35;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .panel-meta {
+      flex: 0 0 auto;
+      padding-top: 1px;
+      color: var(--muted);
+      font-size: 9.5px;
+      line-height: 1.35;
+      text-align: right;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      padding: 6px 3px 5px;
+    }
+
+    .chart {
+      width: 100%;
+      height: 292px;
+      min-width: 0;
+    }
+
+    .chart--channel {
+      height: 316px;
+    }
+
+    .chart-loading {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 11px;
+      background: rgba(9, 21, 36, .62);
+      transition: opacity .25s ease, visibility .25s ease;
+    }
+
+    .chart-loading.is-hidden {
+      display: none;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .panel + .panel {
+      margin-top: 12px;
+    }
+
+    .detail-panel {
+      padding-bottom: 12px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 14px 14px 10px;
+    }
+
+    .tab {
+      min-height: 38px;
+      padding: 8px 5px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .025);
+      cursor: pointer;
+      transition: color .18s ease, background .18s ease, border-color .18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tab[aria-selected="true"] {
+      color: #06101d;
+      border-color: rgba(88, 235, 255, .42);
+      background: linear-gradient(135deg, #26d7ee, #79c6ff);
+      box-shadow: 0 6px 18px rgba(34, 211, 238, .2);
+    }
+
+    .table-wrap {
+      width: 100%;
+      padding: 0 14px;
+    }
+
+    .data-table {
+      display: none;
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(2, 10, 19, .24);
+    }
+
+    .data-table.is-active {
+      display: table;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 10px 8px;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(129, 177, 225, .075);
+      text-align: right;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .data-table th {
+      color: #849bb3;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: .015em;
+      background: rgba(13, 32, 53, .94);
+    }
+
+    .data-table td {
+      color: #c5d7e9;
+      font-size: 10.5px;
+    }
+
+    .data-table th:first-child,
+    .data-table td:first-child {
+      width: 31%;
+      text-align: left;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .data-table tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, .016);
+    }
+
+    .data-table td:first-child {
+      color: #a9c4dd;
+      font-weight: 700;
+    }
+
+    .data-table .good {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .data-table .warn {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .app-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 20px;
+      padding: 14px 2px 0;
+      color: #5e748d;
+      font-size: 9.5px;
+      line-height: 1.55;
+      border-top: 1px solid rgba(129, 177, 225, .09);
+    }
+
+    .footer-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+      text-align: right;
+    }
+
+    .footer-state::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px rgba(34, 211, 238, .7);
+    }
+
+    #toast {
+      position: fixed;
+      right: 16px;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      left: 16px;
+      z-index: 50;
+      max-width: 460px;
+      margin: auto;
+      padding: 11px 14px;
+      color: #dceeff;
+      font-size: 11px;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      border: 1px solid rgba(34, 211, 238, .28);
+      border-radius: 11px;
+      background: rgba(10, 24, 41, .97);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, .42);
+      transform: translateY(12px);
+      transition: opacity .22s ease, transform .22s ease;
+    }
+
+    #toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes card-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes tip-in {
+      from { opacity: 0; transform: translateY(-7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (min-width: 720px) {
+      .app {
+        padding-right: 20px;
+        padding-left: 20px;
+      }
+
+      .chart {
+        height: 330px;
+      }
+
+      .chart--channel {
+        height: 350px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .app {
+        padding-right: 13px;
+        padding-left: 13px;
+      }
+
+      .live-state {
+        padding: 6px 8px;
+        font-size: 9px;
+      }
+
+      .panel-head {
+        padding-right: 13px;
+        padding-left: 13px;
+      }
+
+      .chart {
+        height: 275px;
+      }
+
+      .chart--channel {
+        height: 305px;
+      }
+
+      .tabs,
+      .table-wrap {
+        padding-right: 12px;
+        padding-left: 12px;
+      }
+
+      .data-table th,
+      .data-table td {
+        padding-right: 6px;
+        padding-left: 6px;
+      }
+
+      .data-table th:first-child,
+      .data-table td:first-child {
+        width: 34%;
+      }
+    }
+
+    @media (display-mode: standalone) {
+      .install-tip {
+        display: none !important;
+      }
+
+      body {
+        background:
+          radial-gradient(circle at 8% -8%, rgba(34, 211, 238, .15), transparent 34rem),
+          linear-gradient(180deg, #071321 0%, var(--bg) 44%, var(--bg-deep) 100%);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-copy">
+          <h1>案场数据驾驶舱</h1>
+          <div class="brand-subline">Sales Command Center</div>
+        </div>
+      </div>
+      <div class="live-state" id="liveState">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span id="networkText">在线</span>
+      </div>
+    </header>
+
+    <aside class="install-tip" id="installTip" role="status" aria-label="添加到主屏幕提示">
+      <div class="install-icon" aria-hidden="true">＋</div>
+      <div class="install-copy">
+        <strong>点击浏览器菜单，选择“添加到主屏幕”</strong>
+        <span>安装后可全屏打开，断网时仍能查看内置数据</span>
+      </div>
+      <button class="tip-close" id="tipClose" type="button" aria-label="关闭提示">×</button>
+    </aside>
+
+    <section class="section" aria-labelledby="overviewTitle">
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">2026 Overview</span>
+          <h2 id="overviewTitle">经营概览</h2>
+        </div>
+        <div class="section-note">内置 CSV 数据<br>无需上传即可查看</div>
+      </div>
+
+      <div class="kpi-stack">
+        <article class="kpi">
+          <div class="kpi-top">
+            <span class="kpi-label">年度签约金额</span>
+            <span class="kpi-source">业绩</span>
+          </div>
+          <div class="kpi-value">
+            <strong class="kpi-number" id="kpiAmount">6.54</strong>
+            <span class="kpi-unit">亿元</span>
+          </div>
+          <div class="kpi-foot" id="kpiAmountFoot"></div>
+        </article>
+
+        <article class="kpi kpi--blue">
+          <div class="kpi-top">
+            <span class="kpi-label">年度认购套数</span>
+            <span class="kpi-source">业绩</span>
+          </div>
+          <div class="kpi-value">
+            <strong class="kpi-number" id="kpiSubs">615</strong>
+            <span class="kpi-unit">套</span>
+          </div>
+          <div class="kpi-foot" id="kpiSubsFoot"></div>
+        </article>
+
+        <article class="kpi kpi--gold">
+          <div class="kpi-top">
+            <span class="kpi-label">年度营销费用</span>
+            <span class="kpi-source">费用</span>
+          </div>
+          <div class="kpi-value">
+            <strong class="kpi-number" id="kpiFee">1,830.3</strong>
+            <span class="kpi-unit">万元</span>
+          </div>
+          <div class="kpi-foot" id="kpiFeeFoot"></div>
+        </article>
+
+        <article class="kpi kpi--green">
+          <div class="kpi-top">
+            <span class="kpi-label">综合营销费率</span>
+            <span class="kpi-source">费用 / 签约</span>
+          </div>
+          <div class="kpi-value">
+            <strong class="kpi-number" id="kpiRate">2.80</strong>
+            <span class="kpi-unit">%</span>
+          </div>
+          <div class="kpi-foot" id="kpiRateFoot"></div>
+        </article>
+
+        <article class="kpi kpi--red">
+          <div class="kpi-top">
+            <span class="kpi-label">年度总来访</span>
+            <span class="kpi-source">渠道</span>
+          </div>
+          <div class="kpi-value">
+            <strong class="kpi-number" id="kpiVisit">9,572</strong>
+            <span class="kpi-unit">组</span>
+          </div>
+          <div class="kpi-foot" id="kpiVisitFoot"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="trendTitle">
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">Performance Trend</span>
+          <h2 id="trendTitle">经营走势</h2>
+        </div>
+        <div class="section-note">2025 vs 2026<br>单位：万元 / 套</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title"><h3>月度签约金额</h3></div>
+          <div class="panel-meta">单位：万元</div>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart" id="amountChart" role="img" aria-label="2025 与 2026 年月度签约金额折线图"></div>
+          <div class="chart-loading" id="amountLoading">图表加载中…</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title"><h3>月度认购套数</h3></div>
+          <div class="panel-meta">单位：套</div>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart" id="subsChart" role="img" aria-label="2025 与 2026 年月度认购套数柱状图"></div>
+          <div class="chart-loading" id="subsLoading">图表加载中…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="channelTitle">
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">Channel Conversion</span>
+          <h2 id="channelTitle">渠道转化</h2>
+        </div>
+        <div class="section-note">来访 → 有效 → 认购 → 签约<br>2026 年度累计</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title"><h3>全盘转化漏斗</h3></div>
+          <div class="panel-meta">共 9,572 组</div>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart" id="funnelChart" role="img" aria-label="来访、有效来访、认购与签约转化漏斗图"></div>
+          <div class="chart-loading" id="funnelLoading">图表加载中…</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title"><h3>各渠道来访转认购</h3></div>
+          <div class="panel-meta">按转化率排序</div>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart chart--channel" id="channelChart" role="img" aria-label="各渠道来访转认购率横向柱状图"></div>
+          <div class="chart-loading" id="channelLoading">图表加载中…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="detailTitle">
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">Data Ledger</span>
+          <h2 id="detailTitle">数据明细</h2>
+        </div>
+        <div class="section-note">手机端精简列<br>左右信息已优化</div>
+      </div>
+
+      <div class="panel detail-panel">
+        <div class="tabs" role="tablist" aria-label="数据明细分类">
+          <button class="tab" id="tabMonthly" type="button" role="tab" aria-selected="true" aria-controls="tableMonthly" data-table="monthly">经营月报</button>
+          <button class="tab" id="tabFees" type="button" role="tab" aria-selected="false" aria-controls="tableFees" data-table="fees">费用结构</button>
+          <button class="tab" id="tabChannels" type="button" role="tab" aria-selected="false" aria-controls="tableChannels" data-table="channels">渠道明细</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table is-active" id="tableMonthly" role="tabpanel" aria-labelledby="tabMonthly">
+            <thead>
+              <tr><th>月份</th><th>签约额 / 万</th><th>认购 / 套</th><th>来访 / 组</th></tr>
+            </thead>
+            <tbody id="monthlyBody"></tbody>
+          </table>
+
+          <table class="data-table" id="tableFees" role="tabpanel" aria-labelledby="tabFees" hidden>
+            <thead>
+              <tr><th>费用科目</th><th>实际 / 万</th><th>预算 / 万</th><th>预算差</th></tr>
+            </thead>
+            <tbody id="feeBody"></tbody>
+          </table>
+
+          <table class="data-table" id="tableChannels" role="tabpanel" aria-labelledby="tabChannels" hidden>
+            <thead>
+              <tr><th>渠道</th><th>来访 / 组</th><th>认购 / 套</th><th>转化率</th></tr>
+            </thead>
+            <tbody id="channelBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <span>数据源：内置 CSV 快照 · 2026<br>仅用于案场经营分析</span>
+      <span class="footer-state" id="swStatus">离线缓存准备中</span>
+    </footer>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+
+    /* 以下数据由三份 CSV 聚合后转成 JSON 并内置。
+       金额单位：万元；费用单位：万元；来访/套数单位：组/套。 */
+    const DASHBOARD_DATA = Object.freeze({
+      meta: {
+        year: 2026,
+        previousYear: 2025,
+        snapshot: "2026-12",
+        source: "业绩与房源去化表1.csv / 费用与预算表2.csv / 渠道与来访转化表3.csv"
+      },
+      business: {
+        amount: {
+          2025: [null, null, null, null, null, null, null, null, null, 2682.8, 3684.8, 3272.0],
+          2026: [3729.9, 4295.4, 3993.2, 5591.8, 5762.2, 6795.7, 5784.1, 4876.7, 4025.6, 6998.2, 7502.6, 6073.2]
+        },
+        subs: {
+          2025: [null, null, null, null, null, null, null, null, null, 52, 46, 40],
+          2026: [45, 28, 62, 48, 68, 55, 40, 34, 65, 75, 52, 43]
+        },
+        signs: {
+          2025: [null, null, null, null, null, null, null, null, null, 28, 38, 34],
+          2026: [36, 41, 37, 52, 53, 63, 53, 44, 37, 63, 68, 55]
+        }
+      },
+      fees: {
+        actual: {
+          2025: [27.44, 36.30, 63.36, 67.96, 84.21, 94.79, 82.84, 98.76, 128.62, 196.20, 136.43, 128.79],
+          2026: [125.67, 118.97, 141.96, 142.80, 154.34, 188.21, 155.14, 124.76, 149.81, 195.89, 177.75, 155.00]
+        },
+        budget: {
+          2025: [28.30, 36.80, 62.40, 71.10, 83.80, 88.80, 86.50, 99.20, 128.20, 192.10, 137.40, 123.10],
+          2026: [127.90, 116.30, 147.90, 145.50, 159.00, 199.50, 144.10, 125.60, 142.60, 213.70, 192.60, 150.30]
+        },
+        subjects: [
+          { name: "渠道费", actual: 846.7, budget: 845.6 },
+          { name: "人员薪酬", actual: 403.8, budget: 423.7 },
+          { name: "活动推广", actual: 208.2, budget: 219.0 },
+          { name: "品牌推广", actual: 187.7, budget: 186.0 },
+          { name: "案场运营", actual: 124.9, budget: 128.3 },
+          { name: "行政及其他", actual: 59.0, budget: 62.4 }
+        ]
+      },
+      channels: {
+        visit: {
+          2025: [60, 90, 240, 300, 360, 400, 320, 350, 620, 940, 700, 560],
+          2026: [713, 444, 973, 751, 1040, 855, 608, 539, 1021, 1159, 797, 672]
+        },
+        valid: {
+          2025: [41, 59, 156, 196, 236, 266, 204, 236, 402, 703, 528, 424],
+          2026: [566, 353, 781, 585, 813, 689, 480, 424, 785, 899, 637, 520]
+        },
+        deal: {
+          2025: [0, 0, 0, 0, 0, 0, 0, 0, 0, 52, 46, 40],
+          2026: [45, 28, 62, 48, 68, 55, 40, 34, 65, 75, 52, 43]
+        },
+        sign: {
+          2025: [0, 0, 0, 0, 0, 0, 0, 0, 0, 28, 38, 34],
+          2026: [36, 41, 37, 52, 53, 63, 53, 44, 37, 63, 68, 55]
+        },
+        mix: [
+          { name: "渠道分销", visit: 3802, valid: 3049, deal: 210, sign: 204 },
+          { name: "自然到访", visit: 2378, valid: 2033, deal: 181, sign: 179 },
+          { name: "线上投放", visit: 1821, valid: 1084, deal: 63, sign: 61 },
+          { name: "老带新", visit: 999, valid: 897, deal: 111, sign: 109 },
+          { name: "异业联盟", visit: 381, valid: 287, deal: 19, sign: 19 },
+          { name: "企业团购", visit: 191, valid: 182, deal: 31, sign: 30 }
+        ]
+      }
+    });
+
+    const TARGET_YEAR = DASHBOARD_DATA.meta.year;
+    const PREVIOUS_YEAR = DASHBOARD_DATA.meta.previousYear;
+    const MONTH_LABELS = Array.from({ length: 12 }, (_, index) => (index + 1) + "月");
+    const charts = {};
+    const numberFmt = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 0 });
+    const decimalFmt = new Intl.NumberFormat("zh-CN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const moneyFmt = new Intl.NumberFormat("zh-CN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+    const sum = (values) => values.reduce((total, value) => total + (Number(value) || 0), 0);
+    const percent = (value, digits = 1) => (value * 100).toFixed(digits) + "%";
+
+    function comparison(current, previous) {
+      const common = [];
+      current.forEach((value, index) => {
+        if (Number(value) > 0 && Number(previous[index]) > 0) common.push(index);
+      });
+
+      const currentValue = common.length
+        ? common.reduce((total, index) => total + current[index], 0)
+        : sum(current);
+      const previousValue = common.length
+        ? common.reduce((total, index) => total + previous[index], 0)
+        : sum(previous);
+
+      return {
+        rate: previousValue ? (currentValue - previousValue) / previousValue : null,
+        currentValue,
+        previousValue,
+        months: common.length,
+        indexes: common,
+        monthLabel: common.length ? `${common[0] + 1}–${common[common.length - 1] + 1}月` : ""
+      };
+    }
+
+    function comparisonOnIndexes(current, previous, indexes) {
+      const usable = indexes.length ? indexes : current.map((_, index) => index);
+      const currentValue = usable.reduce((total, index) => total + (Number(current[index]) || 0), 0);
+      const previousValue = usable.reduce((total, index) => total + (Number(previous[index]) || 0), 0);
+      return {
+        rate: previousValue ? (currentValue - previousValue) / previousValue : null,
+        currentValue,
+        previousValue,
+        months: usable.length,
+        indexes: usable,
+        monthLabel: usable.length ? `${usable[0] + 1}–${usable[usable.length - 1] + 1}月` : ""
+      };
+    }
+
+    function deltaMarkup(value, unit = "%", positiveIsGood = true) {
+      if (!Number.isFinite(value)) return '<span class="delta">暂无可比数据</span>';
+      const rise = value >= 0;
+      const good = positiveIsGood ? rise : !rise;
+      const cls = good ? "" : (rise ? " is-warn" : " is-bad");
+      const amount = unit === "pt" ? Math.abs(value).toFixed(2) : Math.abs(value * 100).toFixed(1);
+      return `<span class="delta${cls}">${rise ? "↑" : "↓"} ${amount}${unit === "pt" ? "pt" : "%"}</span>`;
+    }
+
+    function comparisonNote(cmp) {
+      return cmp.months
+        ? `同比 ${PREVIOUS_YEAR} · 可比 ${cmp.monthLabel}`
+        : `对比 ${PREVIOUS_YEAR}`;
+    }
+
+    function renderKpis() {
+      const amount = DASHBOARD_DATA.business.amount;
+      const subs = DASHBOARD_DATA.business.subs;
+      const fees = DASHBOARD_DATA.fees.actual;
+      const visits = DASHBOARD_DATA.channels.visit;
+
+      const amountTotal = sum(amount[TARGET_YEAR]);
+      const subsTotal = sum(subs[TARGET_YEAR]);
+      const feeTotal = sum(fees[TARGET_YEAR]);
+      const visitTotal = sum(visits[TARGET_YEAR]);
+      const feeRate = feeTotal / amountTotal;
+
+      const amountCmp = comparison(amount[TARGET_YEAR], amount[PREVIOUS_YEAR]);
+      const subsCmp = comparisonOnIndexes(subs[TARGET_YEAR], subs[PREVIOUS_YEAR], amountCmp.indexes);
+      const feeCmp = comparisonOnIndexes(fees[TARGET_YEAR], fees[PREVIOUS_YEAR], amountCmp.indexes);
+      const visitCmp = comparisonOnIndexes(visits[TARGET_YEAR], visits[PREVIOUS_YEAR], amountCmp.indexes);
+      const previousRate = amountCmp.previousValue ? feeCmp.previousValue / amountCmp.previousValue : null;
+      const comparableFeeRate = amountCmp.currentValue ? feeCmp.currentValue / amountCmp.currentValue : null;
+      const rateDeltaPt = previousRate === null || comparableFeeRate === null
+        ? null
+        : (comparableFeeRate - previousRate) * 100;
+
+      document.getElementById("kpiAmount").textContent = (amountTotal / 10000).toFixed(2);
+      document.getElementById("kpiSubs").textContent = numberFmt.format(subsTotal);
+      document.getElementById("kpiFee").textContent = moneyFmt.format(feeTotal);
+      document.getElementById("kpiRate").textContent = (feeRate * 100).toFixed(2);
+      document.getElementById("kpiVisit").textContent = numberFmt.format(visitTotal);
+
+      document.getElementById("kpiAmountFoot").innerHTML =
+        `${deltaMarkup(amountCmp.rate)}<span>${comparisonNote(amountCmp)}</span>`;
+      document.getElementById("kpiSubsFoot").innerHTML =
+        `${deltaMarkup(subsCmp.rate)}<span>${comparisonNote(subsCmp)}</span>`;
+      document.getElementById("kpiFeeFoot").innerHTML =
+        `${deltaMarkup(feeCmp.rate, "%", false)}<span>${comparisonNote(feeCmp)}</span>`;
+      document.getElementById("kpiRateFoot").innerHTML =
+        `${deltaMarkup(rateDeltaPt, "pt", false)}<span>对比 ${PREVIOUS_YEAR} · 降低为优</span>`;
+      document.getElementById("kpiVisitFoot").innerHTML =
+        `${deltaMarkup(visitCmp.rate)}<span>${comparisonNote(visitCmp)}</span>`;
+    }
+
+    function renderDetailTables() {
+      const { business, fees, channels } = DASHBOARD_DATA;
+
+      document.getElementById("monthlyBody").innerHTML = business.amount[TARGET_YEAR].map((value, index) => {
+        const cls = value >= 5000 ? "good" : "";
+        return `<tr>
+          <td>${TARGET_YEAR}-${String(index + 1).padStart(2, "0")}</td>
+          <td class="${cls}">${moneyFmt.format(value)}</td>
+          <td>${numberFmt.format(business.subs[TARGET_YEAR][index])}</td>
+          <td>${numberFmt.format(channels.visit[TARGET_YEAR][index])}</td>
+        </tr>`;
+      }).join("");
+
+      document.getElementById("feeBody").innerHTML = fees.subjects.map((item) => {
+        const diff = item.actual - item.budget;
+        const cls = diff <= 0 ? "good" : "warn";
+        const sign = diff > 0 ? "+" : "";
+        return `<tr>
+          <td>${item.name}</td>
+          <td>${moneyFmt.format(item.actual)}</td>
+          <td>${moneyFmt.format(item.budget)}</td>
+          <td class="${cls}">${sign}${moneyFmt.format(diff)}</td>
+        </tr>`;
+      }).join("");
+
+      document.getElementById("channelBody").innerHTML = [...channels.mix]
+        .sort((a, b) => (b.deal / b.visit) - (a.deal / a.visit))
+        .map((item) => {
+          const rate = item.visit ? (item.deal / item.visit) * 100 : 0;
+          return `<tr>
+            <td>${item.name}</td>
+            <td>${numberFmt.format(item.visit)}</td>
+            <td>${numberFmt.format(item.deal)}</td>
+            <td class="${rate >= 10 ? "good" : ""}">${rate.toFixed(2)}%</td>
+          </tr>`;
+        }).join("");
+    }
+
+    function bindTabs() {
+      const tabs = Array.from(document.querySelectorAll(".tab"));
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const tableId = "table" + tab.dataset.table.charAt(0).toUpperCase() + tab.dataset.table.slice(1);
+          tabs.forEach((item) => {
+            const selected = item === tab;
+            item.setAttribute("aria-selected", String(selected));
+            const panel = document.getElementById("table" + item.dataset.table.charAt(0).toUpperCase() + item.dataset.table.slice(1));
+            panel.classList.toggle("is-active", selected);
+            panel.hidden = !selected;
+          });
+          document.getElementById(tableId)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      });
+    }
+
+    function loadECharts() {
+      if (window.echarts) return Promise.resolve(true);
+
+      const urls = [
+        "https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js",
+        "https://unpkg.com/echarts@5.5.0/dist/echarts.min.js",
+        "https://cdn.bootcdn.net/ajax/libs/echarts/5.5.0/echarts.min.js"
+      ];
+
+      return new Promise((resolve) => {
+        let index = 0;
+        const next = () => {
+          if (index >= urls.length) {
+            resolve(false);
+            return;
+          }
+          const script = document.createElement("script");
+          script.src = urls[index++];
+          script.onload = () => resolve(Boolean(window.echarts));
+          script.onerror = next;
+          document.head.appendChild(script);
+        };
+        next();
+      });
+    }
+
+    function finishLoading(id) {
+      const loading = document.getElementById(id);
+      if (loading) loading.classList.add("is-hidden");
+    }
+
+    function baseTooltip() {
+      return {
+        trigger: "axis",
+        confine: true,
+        backgroundColor: "rgba(7, 19, 33, .97)",
+        borderColor: "rgba(34, 211, 238, .28)",
+        borderWidth: 1,
+        padding: [9, 12],
+        textStyle: { color: "#e8f4ff", fontSize: 11, fontFamily: "Bahnschrift, Microsoft YaHei, sans-serif" },
+        extraCssText: "border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.42);"
+      };
+    }
+
+    function axisStyle() {
+      return {
+        axisLine: { lineStyle: { color: "rgba(129, 177, 225, .18)" } },
+        axisTick: { show: false },
+        axisLabel: { color: "#7086a0", fontSize: 9, margin: 10 }
+      };
+    }
+
+    function legendStyle() {
+      return {
+        top: 3,
+        right: 10,
+        itemWidth: 13,
+        itemHeight: 7,
+        itemGap: 13,
+        textStyle: { color: "#8da3bb", fontSize: 9 }
+      };
+    }
+
+    function renderAmountChart() {
+      const element = document.getElementById("amountChart");
+      charts.amount = echarts.init(element, null, { renderer: "canvas" });
+      const current = DASHBOARD_DATA.business.amount[TARGET_YEAR];
+      const previous = DASHBOARD_DATA.business.amount[PREVIOUS_YEAR];
+
+      charts.amount.setOption({
+        animationDuration: 700,
+        animationEasing: "cubicOut",
+        color: ["#56728f", "#22d3ee"],
+        grid: { left: 42, right: 11, top: 43, bottom: 29 },
+        tooltip: {
+          ...baseTooltip(),
+          valueFormatter: (value) => value == null ? "无数据" : moneyFmt.format(value) + " 万元"
+        },
+        legend: legendStyle(),
+        xAxis: {
+          type: "category",
+          boundaryGap: false,
+          data: MONTH_LABELS,
+          ...axisStyle(),
+          axisLabel: { color: "#7086a0", fontSize: 9, interval: 1, margin: 10 }
+        },
+        yAxis: {
+          type: "value",
+          axisLabel: { color: "#7086a0", fontSize: 9, formatter: (value) => value >= 10000 ? (value / 10000).toFixed(1) + "亿" : value },
+          splitLine: { lineStyle: { color: "rgba(129, 177, 225, .07)" } },
+          axisLine: { show: false },
+          axisTick: { show: false }
+        },
+        series: [
+          {
+            name: String(PREVIOUS_YEAR),
+            type: "line",
+            data: previous,
+            smooth: 0.3,
+            connectNulls: false,
+            showSymbol: false,
+            lineStyle: { width: 1.8, type: "dashed", color: "#56728f" },
+            itemStyle: { color: "#56728f" },
+            emphasis: { focus: "series" }
+          },
+          {
+            name: String(TARGET_YEAR),
+            type: "line",
+            data: current,
+            smooth: 0.3,
+            connectNulls: false,
+            showSymbol: false,
+            symbol: "circle",
+            symbolSize: 5,
+            z: 5,
+            lineStyle: { width: 2.6, color: "#22d3ee", shadowBlur: 12, shadowColor: "rgba(34,211,238,.52)" },
+            itemStyle: { color: "#22d3ee", borderColor: "#071321", borderWidth: 2 },
+            areaStyle: {
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: "rgba(34,211,238,.25)" },
+                { offset: 1, color: "rgba(34,211,238,0)" }
+              ])
+            },
+            emphasis: { focus: "series" }
+          }
+        ]
+      });
+      finishLoading("amountLoading");
+    }
+
+    function renderSubsChart() {
+      const element = document.getElementById("subsChart");
+      charts.subs = echarts.init(element, null, { renderer: "canvas" });
+      const current = DASHBOARD_DATA.business.subs[TARGET_YEAR];
+      const previous = DASHBOARD_DATA.business.subs[PREVIOUS_YEAR];
+
+      charts.subs.setOption({
+        animationDuration: 650,
+        animationEasing: "cubicOut",
+        grid: { left: 34, right: 11, top: 43, bottom: 29 },
+        tooltip: {
+          ...baseTooltip(),
+          axisPointer: { type: "shadow", shadowStyle: { color: "rgba(34,211,238,.045)" } },
+          valueFormatter: (value) => value == null ? "无数据" : numberFmt.format(value) + " 套"
+        },
+        legend: legendStyle(),
+        xAxis: {
+          type: "category",
+          data: MONTH_LABELS,
+          ...axisStyle(),
+          axisLabel: { color: "#7086a0", fontSize: 9, interval: 1, margin: 10 }
+        },
+        yAxis: {
+          type: "value",
+          minInterval: 1,
+          axisLabel: { color: "#7086a0", fontSize: 9 },
+          splitLine: { lineStyle: { color: "rgba(129, 177, 225, .07)" } },
+          axisLine: { show: false },
+          axisTick: { show: false }
+        },
+        series: [
+          {
+            name: String(PREVIOUS_YEAR),
+            type: "bar",
+            data: previous,
+            barMaxWidth: 9,
+            itemStyle: {
+              borderRadius: [3, 3, 0, 0],
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: "rgba(90,121,157,.9)" },
+                { offset: 1, color: "rgba(45,67,94,.45)" }
+              ])
+            }
+          },
+          {
+            name: String(TARGET_YEAR),
+            type: "bar",
+            data: current,
+            barMaxWidth: 9,
+            itemStyle: {
+              borderRadius: [3, 3, 0, 0],
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: "#82f1ff" },
+                { offset: 1, color: "#2f88d7" }
+              ])
+            }
+          }
+        ]
+      });
+      finishLoading("subsLoading");
+    }
+
+    function renderFunnelChart() {
+      const element = document.getElementById("funnelChart");
+      charts.funnel = echarts.init(element, null, { renderer: "canvas" });
+      const channels = DASHBOARD_DATA.channels;
+      const visit = sum(channels.visit[TARGET_YEAR]);
+      const valid = sum(channels.valid[TARGET_YEAR]);
+      const deal = sum(channels.deal[TARGET_YEAR]);
+      const sign = sum(channels.sign[TARGET_YEAR]);
+      const data = [
+        { name: "来访", value: visit, color: ["#2477a9", "#22d3ee"] },
+        { name: "有效", value: valid, color: ["#2b74a8", "#48bff7"] },
+        { name: "认购", value: deal, color: ["#8d6a24", "#f5b942"] },
+        { name: "签约", value: sign, color: ["#197a57", "#35dc92"] }
+      ].map((item) => ({
+        name: item.name,
+        value: item.value,
+        itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+          { offset: 0, color: item.color[0] },
+          { offset: 1, color: item.color[1] }
+        ]) }
+      }));
+
+      charts.funnel.setOption({
+        animationDuration: 650,
+        tooltip: {
+          ...baseTooltip(),
+          trigger: "item",
+          formatter: (item) => `${item.name}<br><b>${numberFmt.format(item.value)}</b> · 占来访 ${(item.value / visit * 100).toFixed(2)}%`
+        },
+        series: [{
+          type: "funnel",
+          left: "4%",
+          right: "14%",
+          top: 16,
+          bottom: 16,
+          min: 0,
+          max: visit,
+          minSize: "31%",
+          maxSize: "98%",
+          sort: "none",
+          gap: 4,
+          label: {
+            show: true,
+            position: "inside",
+            color: "#04111c",
+            fontWeight: 800,
+            fontSize: 11,
+            formatter: (item) => `${item.name}  ${numberFmt.format(item.value)}`
+          },
+          labelLine: { show: false },
+          itemStyle: { borderWidth: 0, borderRadius: 6 },
+          data
+        }]
+      });
+      finishLoading("funnelLoading");
+    }
+
+    function renderChannelChart() {
+      const element = document.getElementById("channelChart");
+      charts.channel = echarts.init(element, null, { renderer: "canvas" });
+      const rows = [...DASHBOARD_DATA.channels.mix]
+        .map((item) => ({ ...item, rate: item.visit ? item.deal / item.visit * 100 : 0 }))
+        .sort((a, b) => a.rate - b.rate);
+
+      charts.channel.setOption({
+        animationDuration: 650,
+        grid: { left: 66, right: 48, top: 15, bottom: 22 },
+        tooltip: {
+          ...baseTooltip(),
+          axisPointer: { type: "shadow", shadowStyle: { color: "rgba(34,211,238,.04)" } },
+          formatter: (items) => {
+            const row = rows[items[0].dataIndex];
+            return `<b>${row.name}</b><br>来访 ${numberFmt.format(row.visit)} 组<br>认购 ${numberFmt.format(row.deal)} 套<br>转化率 <b style="color:#22d3ee">${row.rate.toFixed(2)}%</b>`;
+          }
+        },
+        xAxis: {
+          type: "value",
+          axisLabel: { color: "#7086a0", fontSize: 9, formatter: "{value}%" },
+          splitLine: { lineStyle: { color: "rgba(129, 177, 225, .06)" } },
+          axisLine: { show: false },
+          axisTick: { show: false }
+        },
+        yAxis: {
+          type: "category",
+          data: rows.map((item) => item.name),
+          axisLabel: { color: "#9cb2c9", fontSize: 10, margin: 8 },
+          axisLine: { show: false },
+          axisTick: { show: false }
+        },
+        series: [{
+          type: "bar",
+          data: rows.map((item) => Number(item.rate.toFixed(2))),
+          barMaxWidth: 15,
+          itemStyle: {
+            borderRadius: [0, 4, 4, 0],
+            color: (params) => {
+              const value = params.value;
+              const end = value >= 10 ? "#35dc92" : value >= 6 ? "#22d3ee" : "#5b9dff";
+              return new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                { offset: 0, color: "rgba(34,211,238,.14)" },
+                { offset: 1, color: end }
+              ]);
+            }
+          },
+          label: {
+            show: true,
+            position: "right",
+            color: "#9fb7ce",
+            fontSize: 9.5,
+            fontWeight: 700,
+            formatter: (params) => params.value.toFixed(2) + "%"
+          }
+        }]
+      });
+      finishLoading("channelLoading");
+    }
+
+    function renderCharts() {
+      renderAmountChart();
+      renderSubsChart();
+      renderFunnelChart();
+      renderChannelChart();
+    }
+
+    function handleChartFailure() {
+      ["amountLoading", "subsLoading", "funnelLoading", "channelLoading"].forEach((id) => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = "图表库未缓存，请联网刷新一次";
+      });
+      showToast("首次使用需联网加载图表库；加载完成后即可离线查看");
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("is-visible");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("is-visible"), 2800);
+    }
+
+    function bindNetworkStatus() {
+      const liveState = document.getElementById("liveState");
+      const text = document.getElementById("networkText");
+      const update = () => {
+        const online = navigator.onLine;
+        liveState.classList.toggle("is-offline", !online);
+        text.textContent = online ? "在线" : "离线";
+      };
+      window.addEventListener("online", update);
+      window.addEventListener("offline", update);
+      update();
+    }
+
+    function bindInstallTip() {
+      const tip = document.getElementById("installTip");
+      const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (standalone) {
+        tip.hidden = true;
+        return;
+      }
+      document.getElementById("tipClose").addEventListener("click", () => tip.remove());
+    }
+
+    function resizeCharts() {
+      let timer = 0;
+      window.addEventListener("resize", () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          Object.values(charts).forEach((chart) => chart?.resize());
+        }, 120);
+      });
+      window.addEventListener("orientationchange", () => {
+        window.setTimeout(() => Object.values(charts).forEach((chart) => chart?.resize()), 260);
+      });
+    }
+
+    async function registerServiceWorker() {
+      const status = document.getElementById("swStatus");
+      if (!("serviceWorker" in navigator)) {
+        status.textContent = "当前浏览器不支持离线缓存";
+        return;
+      }
+
+      try {
+        await navigator.serviceWorker.register("./service-worker.js", { scope: "./" });
+        await navigator.serviceWorker.ready;
+        status.textContent = "离线缓存已就绪";
+      } catch (error) {
+        console.error("Service Worker 注册失败：", error);
+        status.textContent = "离线缓存需 HTTPS";
+      }
+    }
+
+    async function init() {
+      renderKpis();
+      renderDetailTables();
+      bindTabs();
+      bindNetworkStatus();
+      bindInstallTip();
+      resizeCharts();
+
+      const ready = await loadECharts();
+      if (ready) {
+        renderCharts();
+      } else {
+        handleChartFailure();
+      }
+
+      registerServiceWorker();
+    }
+
+    init();
+  </script>
+</body>
+</html>

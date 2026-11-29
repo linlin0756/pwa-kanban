@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "案场数据驾驶舱",
+  "short_name": "案场驾驶舱",
+  "description": "手机端案场经营数据分析与离线驾驶舱",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#06101d",
+  "theme_color": "#06101d",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2306101d'/%3E%3Crect x='84' y='84' width='344' height='344' rx='76' fill='%230d1a2c' stroke='%2322d3ee' stroke-width='14'/%3E%3Cpath d='M136 338v-72M216 338V204M296 338v-96M376 338V156' stroke='%2322d3ee' stroke-width='26' stroke-linecap='round'/%3E%3Cpath d='m126 218 82-64 67 42 101-93' fill='none' stroke='%23f5b942' stroke-width='22' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='376' cy='103' r='17' fill='%23f5b942'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%2306101d'/%3E%3Crect x='112' y='112' width='288' height='288' rx='64' fill='%230d1a2c' stroke='%2322d3ee' stroke-width='14'/%3E%3Cpath d='M160 330v-62M230 330V218M300 330v-81M370 330V170' stroke='%2322d3ee' stroke-width='24' stroke-linecap='round'/%3E%3Cpath d='m150 225 70-54 60 37 88-81' fill='none' stroke='%23f5b942' stroke-width='20' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
