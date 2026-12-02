@@ -834,10 +834,10 @@
     <section class="section" aria-labelledby="overviewTitle">
       <div class="section-heading">
         <div>
-          <span class="section-kicker">2026 Overview</span>
+          <span class="section-kicker" id="overviewKicker">经营概览</span>
           <h2 id="overviewTitle">经营概览</h2>
         </div>
-        <div class="section-note">内置 CSV 数据<br>无需上传即可查看</div>
+        <div class="section-note" id="overviewNote">飞书多维表格<br>数据加载中</div>
       </div>
 
       <div class="kpi-stack">
@@ -847,7 +847,7 @@
             <span class="kpi-source">业绩</span>
           </div>
           <div class="kpi-value">
-            <strong class="kpi-number" id="kpiAmount">6.54</strong>
+            <strong class="kpi-number" id="kpiAmount">--</strong>
             <span class="kpi-unit">亿元</span>
           </div>
           <div class="kpi-foot" id="kpiAmountFoot"></div>
@@ -859,7 +859,7 @@
             <span class="kpi-source">业绩</span>
           </div>
           <div class="kpi-value">
-            <strong class="kpi-number" id="kpiSubs">615</strong>
+            <strong class="kpi-number" id="kpiSubs">--</strong>
             <span class="kpi-unit">套</span>
           </div>
           <div class="kpi-foot" id="kpiSubsFoot"></div>
@@ -871,7 +871,7 @@
             <span class="kpi-source">费用</span>
           </div>
           <div class="kpi-value">
-            <strong class="kpi-number" id="kpiFee">1,830.3</strong>
+            <strong class="kpi-number" id="kpiFee">--</strong>
             <span class="kpi-unit">万元</span>
           </div>
           <div class="kpi-foot" id="kpiFeeFoot"></div>
@@ -883,7 +883,7 @@
             <span class="kpi-source">费用 / 签约</span>
           </div>
           <div class="kpi-value">
-            <strong class="kpi-number" id="kpiRate">2.80</strong>
+            <strong class="kpi-number" id="kpiRate">--</strong>
             <span class="kpi-unit">%</span>
           </div>
           <div class="kpi-foot" id="kpiRateFoot"></div>
@@ -895,7 +895,7 @@
             <span class="kpi-source">渠道</span>
           </div>
           <div class="kpi-value">
-            <strong class="kpi-number" id="kpiVisit">9,572</strong>
+            <strong class="kpi-number" id="kpiVisit">--</strong>
             <span class="kpi-unit">组</span>
           </div>
           <div class="kpi-foot" id="kpiVisitFoot"></div>
@@ -909,7 +909,7 @@
           <span class="section-kicker">Performance Trend</span>
           <h2 id="trendTitle">经营走势</h2>
         </div>
-        <div class="section-note">2025 vs 2026<br>单位：万元 / 套</div>
+        <div class="section-note" id="trendNote">单位：万元 / 套</div>
       </div>
 
       <div class="panel">
@@ -947,7 +947,7 @@
       <div class="panel">
         <div class="panel-head">
           <div class="panel-title"><h3>全盘转化漏斗</h3></div>
-          <div class="panel-meta">共 9,572 组</div>
+          <div class="panel-meta" id="funnelMeta">数据加载中</div>
         </div>
         <div class="chart-wrap">
           <div class="chart" id="funnelChart" role="img" aria-label="来访、有效来访、认购与签约转化漏斗图"></div>
@@ -1009,7 +1009,7 @@
     </section>
 
     <footer class="app-footer">
-      <span>数据源：内置 CSV 快照 · 2026<br>仅用于案场经营分析</span>
+      <span id="footerData">数据源：飞书多维表格<br>仅用于案场经营分析</span>
       <span class="footer-state" id="swStatus">离线缓存准备中</span>
     </footer>
   </main>
@@ -1019,82 +1019,49 @@
   <script>
     "use strict";
 
-    /* 以下数据由三份 CSV 聚合后转成 JSON 并内置。
-       金额单位：万元；费用单位：万元；来访/套数单位：组/套。 */
-    const DASHBOARD_DATA = Object.freeze({
-      meta: {
-        year: 2026,
-        previousYear: 2025,
-        snapshot: "2026-12",
-        source: "业绩与房源去化表1.csv / 费用与预算表2.csv / 渠道与来访转化表3.csv"
-      },
-      business: {
-        amount: {
-          2025: [null, null, null, null, null, null, null, null, null, 2682.8, 3684.8, 3272.0],
-          2026: [3729.9, 4295.4, 3993.2, 5591.8, 5762.2, 6795.7, 5784.1, 4876.7, 4025.6, 6998.2, 7502.6, 6073.2]
-        },
-        subs: {
-          2025: [null, null, null, null, null, null, null, null, null, 52, 46, 40],
-          2026: [45, 28, 62, 48, 68, 55, 40, 34, 65, 75, 52, 43]
-        },
-        signs: {
-          2025: [null, null, null, null, null, null, null, null, null, 28, 38, 34],
-          2026: [36, 41, 37, 52, 53, 63, 53, 44, 37, 63, 68, 55]
-        }
-      },
-      fees: {
-        actual: {
-          2025: [27.44, 36.30, 63.36, 67.96, 84.21, 94.79, 82.84, 98.76, 128.62, 196.20, 136.43, 128.79],
-          2026: [125.67, 118.97, 141.96, 142.80, 154.34, 188.21, 155.14, 124.76, 149.81, 195.89, 177.75, 155.00]
-        },
-        budget: {
-          2025: [28.30, 36.80, 62.40, 71.10, 83.80, 88.80, 86.50, 99.20, 128.20, 192.10, 137.40, 123.10],
-          2026: [127.90, 116.30, 147.90, 145.50, 159.00, 199.50, 144.10, 125.60, 142.60, 213.70, 192.60, 150.30]
-        },
-        subjects: [
-          { name: "渠道费", actual: 846.7, budget: 845.6 },
-          { name: "人员薪酬", actual: 403.8, budget: 423.7 },
-          { name: "活动推广", actual: 208.2, budget: 219.0 },
-          { name: "品牌推广", actual: 187.7, budget: 186.0 },
-          { name: "案场运营", actual: 124.9, budget: 128.3 },
-          { name: "行政及其他", actual: 59.0, budget: 62.4 }
-        ]
-      },
-      channels: {
-        visit: {
-          2025: [60, 90, 240, 300, 360, 400, 320, 350, 620, 940, 700, 560],
-          2026: [713, 444, 973, 751, 1040, 855, 608, 539, 1021, 1159, 797, 672]
-        },
-        valid: {
-          2025: [41, 59, 156, 196, 236, 266, 204, 236, 402, 703, 528, 424],
-          2026: [566, 353, 781, 585, 813, 689, 480, 424, 785, 899, 637, 520]
-        },
-        deal: {
-          2025: [0, 0, 0, 0, 0, 0, 0, 0, 0, 52, 46, 40],
-          2026: [45, 28, 62, 48, 68, 55, 40, 34, 65, 75, 52, 43]
-        },
-        sign: {
-          2025: [0, 0, 0, 0, 0, 0, 0, 0, 0, 28, 38, 34],
-          2026: [36, 41, 37, 52, 53, 63, 53, 44, 37, 63, 68, 55]
-        },
-        mix: [
-          { name: "渠道分销", visit: 3802, valid: 3049, deal: 210, sign: 204 },
-          { name: "自然到访", visit: 2378, valid: 2033, deal: 181, sign: 179 },
-          { name: "线上投放", visit: 1821, valid: 1084, deal: 63, sign: 61 },
-          { name: "老带新", visit: 999, valid: 897, deal: 111, sign: 109 },
-          { name: "异业联盟", visit: 381, valid: 287, deal: 19, sign: 19 },
-          { name: "企业团购", visit: 191, valid: 182, deal: 31, sign: 30 }
-        ]
-      }
-    });
-
-    const TARGET_YEAR = DASHBOARD_DATA.meta.year;
-    const PREVIOUS_YEAR = DASHBOARD_DATA.meta.previousYear;
+    let DASHBOARD_DATA = null;
+    let TARGET_YEAR = null;
+    let PREVIOUS_YEAR = null;
     const MONTH_LABELS = Array.from({ length: 12 }, (_, index) => (index + 1) + "月");
     const charts = {};
     const numberFmt = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 0 });
     const decimalFmt = new Intl.NumberFormat("zh-CN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const moneyFmt = new Intl.NumberFormat("zh-CN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+    async function getData() {
+      const response = await fetch("./data.json", {
+        headers: { Accept: "application/json" },
+        cache: "no-cache"
+      });
+      if (!response.ok) {
+        throw new Error(`data.json 读取失败（HTTP ${response.status}）`);
+      }
+
+      const data = await response.json();
+      const targetYear = Number(data?.meta?.year);
+      const previousYear = Number(data?.meta?.previousYear);
+      if (!Number.isInteger(targetYear) || !Number.isInteger(previousYear)) {
+        throw new Error("data.json 缺少有效的年份信息");
+      }
+      if (!data.business || !data.fees || !data.channels) {
+        throw new Error("data.json 缺少经营、费用或渠道数据");
+      }
+      return data;
+    }
+
+    function applyDashboardMeta() {
+      const year = String(TARGET_YEAR);
+      const previousYear = String(PREVIOUS_YEAR);
+      const visitTotal = sum(DASHBOARD_DATA.channels.visit[TARGET_YEAR]);
+      const snapshot = DASHBOARD_DATA.meta.snapshot || year;
+
+      document.getElementById("overviewKicker").textContent = `${year} Overview`;
+      document.getElementById("overviewNote").innerHTML = `飞书多维表格<br>快照 ${snapshot}`;
+      document.getElementById("trendNote").innerHTML = `${previousYear} vs ${year}<br>单位：万元 / 套`;
+      document.getElementById("funnelMeta").textContent = `共 ${numberFmt.format(visitTotal)} 组`;
+      document.getElementById("footerData").innerHTML =
+        `数据源：${DASHBOARD_DATA.meta.source || "飞书多维表格"}<br>仅用于案场经营分析`;
+    }
 
     const sum = (values) => values.reduce((total, value) => total + (Number(value) || 0), 0);
     const percent = (value, digits = 1) => (value * 100).toFixed(digits) + "%";
@@ -1570,6 +1537,19 @@
       showToast("首次使用需联网加载图表库；加载完成后即可离线查看");
     }
 
+    function handleDataFailure(error) {
+      console.error("飞书数据加载失败：", error);
+      ["kpiAmount", "kpiSubs", "kpiFee", "kpiRate", "kpiVisit"].forEach((id) => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = "--";
+      });
+      ["amountLoading", "subsLoading", "funnelLoading", "channelLoading"].forEach((id) => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = "数据加载失败，请刷新重试";
+      });
+      showToast("飞书数据加载失败，请检查 data.json 后刷新重试");
+    }
+
     function showToast(message) {
       const toast = document.getElementById("toast");
       toast.textContent = message;
@@ -1632,12 +1612,23 @@
     }
 
     async function init() {
-      renderKpis();
-      renderDetailTables();
       bindTabs();
       bindNetworkStatus();
       bindInstallTip();
       resizeCharts();
+
+      try {
+        DASHBOARD_DATA = await getData();
+        TARGET_YEAR = Number(DASHBOARD_DATA.meta.year);
+        PREVIOUS_YEAR = Number(DASHBOARD_DATA.meta.previousYear);
+        renderKpis();
+        renderDetailTables();
+        applyDashboardMeta();
+      } catch (error) {
+        handleDataFailure(error);
+        registerServiceWorker();
+        return;
+      }
 
       const ready = await loadECharts();
       if (ready) {

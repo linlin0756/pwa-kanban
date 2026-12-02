@@ -1,17 +1,17 @@
 "use strict";
 
-const CACHE_NAME = "case-dashboard-v1.0.0";
+const CACHE_NAME = "case-dashboard-v1.1.0";
 const CACHE_PREFIX = "case-dashboard-";
 
 /*
- * index.html 内已经包含全部 CSS 与业务 JS，因此缓存 index.html
- * 即同时缓存了样式、页面脚本和内置 JSON 数据。
- * 如果后续拆分出独立 CSS/JS 文件，继续把路径加入 APP_SHELL 即可。
+ * index.html 内已经包含全部 CSS 与业务 JS。飞书聚合数据单独写入
+ * data.json，因此需要把它一起加入预缓存，保证安装后可离线查看。
  */
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./data.json"
 ];
 
 const ECHARTS_CDNS = [
@@ -75,6 +75,23 @@ self.addEventListener("fetch", (event) => {
             "<!doctype html><meta charset='utf-8'><meta name='viewport' content='width=device-width'><title>离线</title><body style='background:#06101d;color:#edf6ff;font:16px sans-serif;padding:32px'>页面尚未完成离线缓存，请联网后刷新一次。</body>",
             { headers: { "Content-Type": "text/html; charset=utf-8" } }
           );
+      }
+    })());
+    return;
+  }
+
+  // 飞书数据采用网络优先，联网时更新 data.json，断网时回退到最近一次快照。
+  if (new URL(request.url).pathname.endsWith("/data.json")) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) {
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (error) {
+        return (await cache.match(request)) || new Response("", { status: 503, statusText: "Offline" });
       }
     })());
     return;
